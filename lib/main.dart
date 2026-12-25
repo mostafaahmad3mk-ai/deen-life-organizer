@@ -57,7 +57,7 @@ class _DeenLifeAppState extends State<DeenLifeApp> {
 
   Future<void> _loadColors() async {
     final p = await SharedPreferences.getInstance();
-    final raw = p.getString('colors_v4');
+    final raw = p.getString('colors_v5');
     if (raw != null && raw.isNotEmpty) {
       final m = Map<String, dynamic>.from(jsonDecode(raw));
       setState(() {
@@ -81,7 +81,7 @@ class _DeenLifeAppState extends State<DeenLifeApp> {
       for (final s in SectionType.values) 'tx_${s.name}': secText[s]!.value,
       for (final s in SectionType.values) 'ac_${s.name}': secAcc[s]!.value,
     };
-    await p.setString('colors_v4', jsonEncode(m));
+    await p.setString('colors_v5', jsonEncode(m));
   }
 
   void updateColors(VoidCallback fn) { setState(fn); _saveColors(); }
@@ -131,7 +131,7 @@ class NotificationService {
 
   static Future<void> showNow({required int id, required String title, required String body}) async {
     const det = AndroidNotificationDetails(
-      'deen_now_v5',
+      'deen_now_v6',
       'تنبيهات فورية',
       channelDescription: 'تنبيهات المنبه والتركيز والامتحانات',
       importance: Importance.max,
@@ -155,7 +155,7 @@ class NotificationService {
     var sch = tz.TZDateTime(tz.local, now.year, now.month, now.day, hour, minute);
     if (sch.isBefore(now)) sch = sch.add(const Duration(days: 1));
     const det = AndroidNotificationDetails(
-      'deen_sched_v7',
+      'deen_sched_v8',
       'منبهات المهام الإجبارية',
       channelDescription: 'منبهات الصلاة وجدول المذاكرة والأكل والشرب',
       importance: Importance.max,
@@ -190,7 +190,7 @@ class NotificationService {
     final sch = tz.TZDateTime(tz.local, year, month, day, hour, minute);
     if (sch.isBefore(tz.TZDateTime.now(tz.local))) return;
     const det = AndroidNotificationDetails(
-      'deen_exam_v2',
+      'deen_exam_v3',
       'منبهات الامتحانات',
       channelDescription: 'تنبيهات مواعيد الامتحانات الرسمية',
       importance: Importance.max,
@@ -311,7 +311,7 @@ class ExamItem {
   final int sh, sm, eh, em;
   final bool isLeave;
   final bool isLanguage;
-  ExamItem({
+  const ExamItem({
     required this.subject,
     required this.dateLabel,
     required this.year,
@@ -408,13 +408,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Future<void> _loadAll() async {
     final p = await SharedPreferences.getInstance();
     for (final t in _fixed) { t.done = p.getBool('done_${t.id}') ?? false; }
-    final raw = p.getString('custom_v4');
+    final raw = p.getString('custom_v5');
     if (raw != null && raw.isNotEmpty) {
       _custom = (jsonDecode(raw) as List)
           .map((e) => LifeTask.fromJson(Map<String, dynamic>.from(e)))
           .toList();
     }
-    final rawStudy = p.getString('study_days_v2');
+    final rawStudy = p.getString('study_days_v3');
     if (rawStudy != null && rawStudy.isNotEmpty) {
       final list = (jsonDecode(rawStudy) as List)
           .map((e) => StudyDayItem.fromJson(Map<String, dynamic>.from(e)))
@@ -442,7 +442,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       final st = t.sh * 60 + t.sm;
       if (nowM >= st && nowM <= st + 1 && _shownId != 't_${t.id}') {
         _shownId = 't_${t.id}';
-        _openBlocker(t.title, '${_fmt(t.sh, t.sm)} ← ${_fmt(t.eh, t.em)}', 't_${t.id}');
+        _openBlocker(t.title, '${_fmt(t.sh, t.sm)} ← ${_fmt(t.eh, t.em)}');
         return;
       }
     }
@@ -452,7 +452,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       final st = s.sh * 60 + s.sm;
       if (nowM >= st && nowM <= st + 1 && _shownId != 's_${s.day}') {
         _shownId = 's_${s.day}';
-        _openBlocker(s.title, '${_fmt(s.sh, s.sm)} ← ${_fmt(s.eh, s.em)}', 's_${s.day}');
+        _openBlocker(s.title, '${_fmt(s.sh, s.sm)} ← ${_fmt(s.eh, s.em)}');
         return;
       }
     }
@@ -464,14 +464,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         final st = ex.sh * 60 + ex.sm;
         if (nowM >= st && nowM <= st + 1 && _shownId != 'e_$i') {
           _shownId = 'e_$i';
-          _openBlocker('امتحان: ${ex.subject}', '${ex.dateLabel} • ${_fmt(ex.sh, ex.sm)}', 'e_$i');
+          _openBlocker('امتحان: ${ex.subject}', '${ex.dateLabel} • ${_fmt(ex.sh, ex.sm)}');
           return;
         }
       }
     }
   }
 
-  void _openBlocker(String title, String subtitle, String key) {
+  void _openBlocker(String title, String subtitle) {
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -484,8 +484,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Future<void> _save() async {
     final p = await SharedPreferences.getInstance();
     for (final t in _fixed) { await p.setBool('done_${t.id}', t.done); }
-    await p.setString('custom_v4', jsonEncode(_custom.map((e) => e.toJson()).toList()));
-    await p.setString('study_days_v2', jsonEncode(_studyDays.map((e) => e.toJson()).toList()));
+    await p.setString('custom_v5', jsonEncode(_custom.map((e) => e.toJson()).toList()));
+    await p.setString('study_days_v3', jsonEncode(_studyDays.map((e) => e.toJson()).toList()));
   }
 
   Future<void> _scheduleAll() async {
@@ -1065,7 +1065,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               children: [
                 Row(
                   children: [
-                    Icon(ex.isLeave ? Icons.holiday_rounded : Icons.event_available_rounded,
+                    Icon(ex.isLeave ? Icons.event_busy_rounded : Icons.event_available_rounded,
                         color: ac, size: 20),
                     const SizedBox(width: 8),
                     Expanded(
