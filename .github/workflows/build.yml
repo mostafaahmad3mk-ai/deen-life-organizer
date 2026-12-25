@@ -1,0 +1,77 @@
+name: Build Flutter APK
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.5'
+          channel: 'stable'
+
+      - name: Preserve project files
+        run: |
+          cp pubspec.yaml /tmp/pubspec.yaml
+          cp lib/main.dart /tmp/main.dart
+
+      - name: Create Android platform files
+        run: flutter create . --platforms=android --project-name deen_life_organizer --org com.example
+
+      - name: Restore project files
+        run: |
+          cp /tmp/pubspec.yaml pubspec.yaml
+          mkdir -p lib
+          cp /tmp/main.dart lib/main.dart
+
+      - name: Patch Android manifest and Gradle
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          manifest = Path('android/app/src/main/AndroidManifest.xml')
+          s = manifest.read_text()
+          perms = '''    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+              <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+              <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
+              <uses-permission android:name="android.permission.VIBRATE"/>
+              <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+          '''
+          if 'POST_NOTIFICATIONS' not in s:
+              s = s.replace('<application', perms + '<application', 1)
+          manifest.write_text(s)
+
+          gradle = Path('android/app/build.gradle')
+          if gradle.exists():
+              t = gradle.read_text()
+              if 'coreLibraryDesugaringEnabled' not in t:
+                  t = t.replace('compileOptions {', 'compileOptions {\n        coreLibraryDesugaringEnabled true', 1)
+              if 'coreLibraryDesugaring' not in t:
+                  t = t.replace('dependencies {', "dependencies {\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'", 1)
+              gradle.write_text(t)
+          else:
+              gradle_kts = Path('android/app/build.gradle.kts')
+              t = gradle_kts.read_text()
+              if 'isCoreLibraryDesugaringEnabled' not in t:
+                  t = t.replace('compileOptions {', 'compileOptions {\n        isCoreLibraryDesugaringEnabled = true', 1)
+              if 'coreLibraryDesugaring' not in t:
+                  t = t.replace('dependencies {', 'dependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")', 1)
+              gradle_kts.write_text(t)
+          PY
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: Build APK
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: deen-life-organizer-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
