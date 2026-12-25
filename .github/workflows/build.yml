@@ -173,7 +173,7 @@ jobs:
               private fun checkAllStatus(): Map<String, Boolean> {
                   val map = mutableMapOf<String, Boolean>()
                   map["overlay"] = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) Settings.canDrawOverlays(this) else true
-                  map["writeSettings"] = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) Settings.canWriteSettings(this) else true
+                  map["writeSettings"] = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) Settings.System.canWrite(this) else true
 
                   val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
                   map["battery"] = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) pm.isIgnoringBatteryOptimizations(packageName) else true
