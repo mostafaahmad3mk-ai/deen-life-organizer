@@ -311,7 +311,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       onChanged: (v) => _toggleTask(i, v ?? false),
                       activeColor: const Color(0xFF0B6E4F),
                       secondary: CircleAvatar(
-                        backgroundColor: _colorFor(t.type).withValues(alpha: 0.12),
+                        backgroundColor: _colorFor(t.type).withOpacity(0.12),
                         child: Icon(_iconFor(t.type), color: _colorFor(t.type)),
                       ),
                       title: Text(
