@@ -97,6 +97,8 @@ class NotificationService {
       body,
       scheduled,
       const NotificationDetails(android: androidDetails),
+      uiLocalNotificationDateInterpretation:
+          UILocalNotificationDateInterpretation.absoluteTime,
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
       matchDateTimeComponents: DateTimeComponents.time,
     );
@@ -133,15 +135,30 @@ class _HomeScreenState extends State<HomeScreen> {
 
   final List<LifeTask> _tasks = [
     LifeTask(title: 'صلاة الفجر', hour: 5, minute: 0, type: TaskType.prayer),
-    LifeTask(title: 'مذاكرة (جلسة تركيز 45 دقيقة)', hour: 7, minute: 30, type: TaskType.study),
-    LifeTask(title: 'فطار صحي + كوب ماء', hour: 9, minute: 0, type: TaskType.meal),
-    LifeTask(title: 'صلاة الظهر', hour: 12, minute: 30, type: TaskType.prayer),
-    LifeTask(title: 'شرب ماء (كوبين)', hour: 14, minute: 0, type: TaskType.water),
-    LifeTask(title: 'صلاة العصر', hour: 15, minute: 45, type: TaskType.prayer),
-    LifeTask(title: 'مذاكرة (مراجعة)', hour: 16, minute: 30, type: TaskType.study),
-    LifeTask(title: 'صلاة المغرب', hour: 18, minute: 15, type: TaskType.prayer),
-    LifeTask(title: 'صلاة العشاء', hour: 19, minute: 45, type: TaskType.prayer),
-    LifeTask(title: 'عشاء خفيف + راحة', hour: 20, minute: 15, type: TaskType.meal),
+    LifeTask(
+        title: 'مذاكرة (جلسة تركيز 45 دقيقة)',
+        hour: 7,
+        minute: 30,
+        type: TaskType.study),
+    LifeTask(
+        title: 'فطار صحي + كوب ماء', hour: 9, minute: 0, type: TaskType.meal),
+    LifeTask(
+        title: 'صلاة الظهر', hour: 12, minute: 30, type: TaskType.prayer),
+    LifeTask(
+        title: 'شرب ماء (كوبين)', hour: 14, minute: 0, type: TaskType.water),
+    LifeTask(
+        title: 'صلاة العصر', hour: 15, minute: 45, type: TaskType.prayer),
+    LifeTask(
+        title: 'مذاكرة (مراجعة)',
+        hour: 16,
+        minute: 30,
+        type: TaskType.study),
+    LifeTask(
+        title: 'صلاة المغرب', hour: 18, minute: 15, type: TaskType.prayer),
+    LifeTask(
+        title: 'صلاة العشاء', hour: 19, minute: 45, type: TaskType.prayer),
+    LifeTask(
+        title: 'عشاء خفيف + راحة', hour: 20, minute: 15, type: TaskType.meal),
     LifeTask(title: 'نوم مبكر', hour: 22, minute: 30, type: TaskType.sleep),
   ];
 
@@ -228,7 +245,8 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         backgroundColor: const Color(0xFF0B6E4F),
         foregroundColor: Colors.white,
-        title: const Text('رفيق اليوم', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text('رفيق اليوم',
+            style: TextStyle(fontWeight: FontWeight.bold)),
         centerTitle: true,
         actions: [
           IconButton(
@@ -255,7 +273,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       const Text(
                         'بسم الله، نظّم يومك لله',
-                        style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 8),
                       Text(
@@ -290,14 +311,15 @@ class _HomeScreenState extends State<HomeScreen> {
                       onChanged: (v) => _toggleTask(i, v ?? false),
                       activeColor: const Color(0xFF0B6E4F),
                       secondary: CircleAvatar(
-                        backgroundColor: _colorFor(t.type).withOpacity(0.12),
+                        backgroundColor: _colorFor(t.type).withValues(alpha: 0.12),
                         child: Icon(_iconFor(t.type), color: _colorFor(t.type)),
                       ),
                       title: Text(
                         t.title,
                         style: TextStyle(
                           fontWeight: FontWeight.w600,
-                          decoration: t.done ? TextDecoration.lineThrough : null,
+                          decoration:
+                              t.done ? TextDecoration.lineThrough : null,
                         ),
                       ),
                       subtitle: Text(_formatTime(t.hour, t.minute)),
@@ -311,8 +333,10 @@ class _HomeScreenState extends State<HomeScreen> {
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.checklist_rounded), label: 'اليوم'),
-          NavigationDestination(icon: Icon(Icons.auto_stories_rounded), label: 'أذكار'),
+          NavigationDestination(
+              icon: Icon(Icons.checklist_rounded), label: 'اليوم'),
+          NavigationDestination(
+              icon: Icon(Icons.auto_stories_rounded), label: 'أذكار'),
         ],
       ),
     );
