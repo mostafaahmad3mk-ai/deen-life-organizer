@@ -36,13 +36,12 @@ jobs:
           cp /tmp/main.dart lib/main.dart
           rm -rf test
 
-      - name: Patch Android manifest and Gradle (Desugaring)
+      - name: Patch Android manifest and Gradle
         run: |
           python3 - <<'PY'
-          import re
           from pathlib import Path
 
-          # 1. إضافة صلاحيات الإشعارات
+          # 1. إضافة صلاحيات الإشعارات للمانيفست
           manifest = Path('android/app/src/main/AndroidManifest.xml')
           s = manifest.read_text()
           perms = '''    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
@@ -55,27 +54,25 @@ jobs:
               s = s.replace('<application', perms + '<application', 1)
           manifest.write_text(s)
 
-          # 2. تعديل ملف Gradle (سواء .gradle أو .gradle.kts)
-          for fname in ['android/app/build.gradle.kts', 'android/app/build.gradle']:
-              p = Path(fname)
-              if not p.exists():
-                  continue
-              t = p.read_text()
+          # 2. تعديل build.gradle.kts (النسخة الجديدة من Flutter)
+          kts = Path('android/app/build.gradle.kts')
+          if kts.exists():
+              t = kts.read_text()
+              if 'isCoreLibraryDesugaringEnabled' not in t:
+                  t = t.replace('compileOptions {', 'compileOptions {\n        isCoreLibraryDesugaringEnabled = true', 1)
+              if 'desugar_jdk_libs' not in t:
+                  t += '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")\n}\n'
+              kts.write_text(t)
 
-              # إضافة خاصية التفعيل
-              if fname.endswith('.kts'):
-                  if 'isCoreLibraryDesugaringEnabled' not in t:
-                      t = re.sub(r'compileOptions\s*\{', 'compileOptions {\n        isCoreLibraryDesugaringEnabled = true', t, count=1)
-                  if 'coreLibraryDesugaring' not in t:
-                      t = re.sub(r'dependencies\s*\{', 'dependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")', t, count=1)
-              else:
-                  if 'coreLibraryDesugaringEnabled' not in t:
-                      t = re.sub(r'compileOptions\s*\{', 'compileOptions {\n        coreLibraryDesugaringEnabled true', t, count=1)
-                  if 'coreLibraryDesugaring' not in t:
-                      t = re.sub(r'dependencies\s*\{', "dependencies {\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'", t, count=1)
-
-              p.write_text(t)
-              break
+          # 3. تعديل build.gradle (النسخة القديمة احتياطياً)
+          groovy = Path('android/app/build.gradle')
+          if groovy.exists():
+              t = groovy.read_text()
+              if 'coreLibraryDesugaringEnabled' not in t:
+                  t = t.replace('compileOptions {', 'compileOptions {\n        coreLibraryDesugaringEnabled true', 1)
+              if 'desugar_jdk_libs' not in t:
+                  t += "\ndependencies {\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'\n}\n"
+              groovy.write_text(t)
           PY
 
       - name: Accept Android Licenses
